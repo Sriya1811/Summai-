@@ -1,0 +1,111 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SummAI | Model Evaluation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar">
+        <a class="brand" href="/">SummAI</a>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a class="active" href="/evaluation">Evaluation</a>
+        </div>
+    </nav>
+
+    <main class="container">
+
+        <header>
+            <h1>Model Evaluation Dashboard</h1>
+            <p>Performance comparison of TextRank and BART summarization models.</p>
+        </header>
+
+        <section class="panel">
+            <h2>ROUGE Performance Comparison</h2>
+            <p class="section-description">
+                Average ROUGE F1 scores evaluated on 20 CNN/DailyMail test articles.
+            </p>
+
+            {% if results %}
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Articles Evaluated</th>
+                            <th>ROUGE-1 F1</th>
+                            <th>ROUGE-2 F1</th>
+                            <th>ROUGE-L F1</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in results %}
+                        <tr>
+                            <td>{{ row["Model"] }}</td>
+                            <td>{{ row["Articles Evaluated"] }}</td>
+                            <td>{{ "%.4f"|format(row["ROUGE-1 F1"]|float) }}</td>
+                            <td>{{ "%.4f"|format(row["ROUGE-2 F1"]|float) }}</td>
+                            <td>{{ "%.4f"|format(row["ROUGE-L F1"]|float) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 class="chart-heading">Visual Score Comparison</h2>
+
+            <div class="chart-container">
+
+                {% for metric in ["ROUGE-1 F1", "ROUGE-2 F1", "ROUGE-L F1"] %}
+                <div class="metric-group">
+
+                    <h3>{{ metric }}</h3>
+
+                    {% for row in results %}
+                    <div class="bar-row">
+                        <span class="bar-label">{{ row["Model"] }}</span>
+
+                        <div class="bar-track">
+                            <div class="bar-fill
+                                {% if row['Model'] == 'BART' %}bart-bar{% else %}textrank-bar{% endif %}"
+                                style="width: {{ (row[metric]|float * 100)|round(1) }}%;">
+                            </div>
+                        </div>
+
+                        <span class="bar-value">
+                            {{ "%.4f"|format(row[metric]|float) }}
+                        </span>
+                    </div>
+                    {% endfor %}
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            <div class="result">
+                <h2>Evaluation Insights</h2>
+                <p>ROUGE-1 measures unigram overlap, ROUGE-2 measures bigram overlap, and ROUGE-L measures longest common subsequence similarity.</p>
+                <p>Higher F1 scores indicate greater overlap with the reference summaries.</p>
+                <p><strong>Observation:</strong> BART achieved higher average ROUGE F1 scores than TextRank across all three metrics in this evaluation.</p>
+                <p><strong>Dataset:</strong> CNN/DailyMail version 3.0.0, test split, 20 articles.</p>
+                <p><strong>Note:</strong> These results represent a small general-news evaluation sample and should not be interpreted as definitive business-domain performance.</p>
+            </div>
+
+            {% else %}
+                <p>No evaluation results found. Run the evaluation script first.</p>
+            {% endif %}
+
+        </section>
+
+        <footer>
+            <p>SummAI - Business Text Summarization</p>
+        </footer>
+
+    </main>
+</body>
+</html>

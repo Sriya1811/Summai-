@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SummAI | Business Summarizer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a class="brand" href="/">SummAI</a>
+        <div class="nav-links">
+            <a class="active" href="/">Home</a>
+            <a href="/evaluation">Evaluation</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header>
+            <h1>Intelligent Business Text Summarization</h1>
+            <p>Transform lengthy business articles and reports into concise summaries.</p>
+        </header>
+
+        <section class="panel">
+            <form method="POST">
+                <label for="article">Enter your business article or report</label>
+
+                <textarea
+                    id="article"
+                    name="article"
+                    placeholder="Paste your article or report here..."
+                    required
+                >{{ original_text }}</textarea>
+
+                <label for="method">Choose summarization method</label>
+
+                <select id="method" name="method">
+                    <option value="textrank" {% if method == 'textrank' %}selected{% endif %}>
+                        TextRank - Extractive
+                    </option>
+                    <option value="bart" {% if method == 'bart' %}selected{% endif %}>
+                        BART - Abstractive
+                    </option>
+                </select>
+
+                <button type="submit">Generate Summary</button>
+            </form>
+
+            {% if error %}
+                <div class="error">{{ error }}</div>
+            {% endif %}
+
+            {% if summary %}
+                <section class="result">
+                    <h2>
+                        {% if method == 'bart' %}
+                            BART Abstractive Summary
+                        {% else %}
+                            TextRank Extractive Summary
+                        {% endif %}
+                    </h2>
+                    <p>{{ summary }}</p>
+                </section>
+            {% endif %}
+        </section>
+
+        <footer>
+            <p>SummAI - Business Text Summarization</p>
+        </footer>
+    </main>
+</body>
+</html>

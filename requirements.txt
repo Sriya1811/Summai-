@@ -1,0 +1,12 @@
+numpy
+pandas
+scikit-learn
+nltk
+networkx
+rouge-score
+transformers
+datasets
+Flask
+matplotlib
+seaborn
+sentencepiece
